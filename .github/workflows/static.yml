@@ -21,6 +21,18 @@ jobs:
           unzip -q "张凡一Faye_公开网站部署包.zip" -d _site
           test -s _site/index.html
           test -z "$(find _site -type f -iname "*.mp4" -print -quit)"
+      - name: Add Google Search Console verification
+        env:
+          GOOGLE_VERIFICATION_TAG: '<meta name="google-site-verification" content="lEgMQYmaCL8_7UOzMgVg9eNV_H6iZ-q8PWBJlX38AIc" />'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          page = Path('_site/index.html')
+          html = page.read_text(encoding="utf-8")
+          assert "</head>" in html
+          page.write_text(html.replace("</head>", os.environ["GOOGLE_VERIFICATION_TAG"] + "</head>", 1), encoding="utf-8")
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
