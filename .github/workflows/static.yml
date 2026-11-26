@@ -4,30 +4,35 @@ on:
     branches: [main]
     paths:
       - "张凡一Faye_公开网站部署包.zip"
+      - .github/workflows/static.yml
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Extract public site
+      - name: Extract and verify public site
         run: |
           unzip -q "张凡一Faye_公开网站部署包.zip" -d _site
           test -s _site/index.html
           test -z "$(find _site -type f -iname "*.mp4" -print -quit)"
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
