@@ -5,6 +5,7 @@ on:
     paths:
       - "张凡一Faye_公开网站部署包.zip"
       - .github/workflows/static.yml
+      - updates/black-friday-site.zip
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +20,10 @@ jobs:
       - name: Extract and verify public site
         run: |
           unzip -q "张凡一Faye_公开网站部署包.zip" -d _site
+          # Apply the campaign patch only to the published video-only bundle it was built against.
+          if printf '%s  %s\n' '574859bc875f3f750dd99163dc2150598017d640a2f6d3fad8fc5ada7a83d03c' '张凡一Faye_公开网站部署包.zip' | sha256sum --check --status; then
+            unzip -oq updates/black-friday-site.zip -d _site
+          fi
           test -s _site/index.html
           test -z "$(find _site -type f -iname "*.mp4" -print -quit)"
       - name: Add Google Search Console verification
